@@ -1,14 +1,46 @@
 import pino from 'pino';
-import dayjs from 'dayjs';
+
+import config from 'src/config';
+
+const isDevelopment = config.env === 'development';
 
 const log = pino({
-    transport: {
-        target: 'pino-pretty',
-    },
+    level: config.log_level,
+
     base: {
-        pid: false,
+        service: config.app_name,
+        environment: config.env,
     },
-    timestamp: () => `,"time":"${dayjs().format()}"`,
+
+    timestamp: pino.stdTimeFunctions.isoTime,
+
+    redact: {
+        paths: [
+            'password',
+            '*.password',
+            'token',
+            '*.token',
+            'accessToken',
+            '*.accessToken',
+            'refreshToken',
+            '*.refreshToken',
+            'req.headers.authorization',
+            'req.headers.cookie',
+            'res.headers["set-cookie"]',
+        ],
+        censor: '[REDACTED]',
+    },
+
+    ...(isDevelopment && {
+        transport: {
+            target: 'pino-pretty',
+            options: {
+                colorize: true,
+                translateTime: 'SYS:standard',
+                ignore: 'pid,hostname',
+            },
+        },
+    }),
 });
 
 export default log;

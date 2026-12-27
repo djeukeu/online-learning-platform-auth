@@ -15,20 +15,19 @@ const server = async () => {
 
     app.get('/health', serverHealth);
     app.get('/db-health', databaseHealthcheck);
+
     app.use('/api/auth', authRouter);
     app.use('/api/user', userRouter);
 
-    new Promise<void>((resolve) =>
-        httpServer.listen({ port: config.port }, resolve)
-    )
-        .then(() => {
-            log.info(
-                `🚀 ${config.app_name} Service running on port: ${config.port}`
-            );
-        })
-        .catch((err) => {
-            log.error(err);
-        });
+    await new Promise<void>((resolve, reject) => {
+        httpServer.once('error', reject);
+        httpServer.listen({ port: config.port }, resolve);
+    });
+
+    log.info({ port: config.port }, 'HTTP server listening');
 };
 
-server();
+server().catch((err: unknown) => {
+    log.fatal({ err }, 'Server startup failed');
+    process.exitCode = 1;
+});
