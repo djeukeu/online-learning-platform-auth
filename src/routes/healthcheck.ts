@@ -3,6 +3,20 @@ import { Response, Request } from 'express';
 import { Prisma } from 'src/services/prisma';
 import log from 'src/logger';
 
+/**
+ * @openapi
+ * /health:
+ *   get:
+ *     summary: Check service health
+ *     tags: [Health]
+ *     responses:
+ *       '200':
+ *         description: Service is healthy
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/HealthResponse'
+ */
 export const serverHealth = async (_req: Request, res: Response) => {
     res.status(200).json({
         uptime: process.uptime(),
@@ -11,6 +25,26 @@ export const serverHealth = async (_req: Request, res: Response) => {
     });
 };
 
+/**
+ * @openapi
+ * /db-health:
+ *   get:
+ *     summary: Check service and database health
+ *     tags: [Health]
+ *     responses:
+ *       '200':
+ *         description: Service and database are healthy
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/HealthResponse'
+ *       '503':
+ *         description: Database is unavailable
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/HealthResponse'
+ */
 export const databaseHealthcheck = async (_req: Request, res: Response) => {
     try {
         await Prisma.health();
