@@ -7,6 +7,7 @@ import userRouter from './routes/user';
 import authRouter from './routes/auth';
 import { Prisma } from './services/prisma';
 import { databaseHealthcheck, serverHealth } from './routes/healthcheck';
+import errorHandler from './middleware/errorHandler';
 
 const server = async () => {
     const httpServer = createServer(app);
@@ -18,6 +19,7 @@ const server = async () => {
 
     app.use('/api/auth', authRouter);
     app.use('/api/user', userRouter);
+    app.use(errorHandler);
 
     await new Promise<void>((resolve, reject) => {
         httpServer.once('error', reject);
@@ -25,6 +27,28 @@ const server = async () => {
     });
 
     log.info({ port: config.port }, 'HTTP server listening');
+
+    let shuttingDown = false;
+    const shutdown = async (signal: string) => {
+        if (shuttingDown) return;
+        shuttingDown = true;
+        log.info({ signal }, 'Server shutdown started');
+
+        await new Promise<void>((resolve) => {
+            httpServer.close(() => resolve());
+        });
+        try {
+            await Prisma.stop();
+        } catch (err) {
+            log.fatal({ err }, 'Database shutdown failed');
+            process.exitCode = 1;
+        }
+        log.info({ signal }, 'Server shutdown completed');
+        process.exit(process.exitCode ?? 0);
+    };
+
+    process.once('SIGTERM', () => void shutdown('SIGTERM'));
+    process.once('SIGINT', () => void shutdown('SIGINT'));
 };
 
 server().catch((err: unknown) => {

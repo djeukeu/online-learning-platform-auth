@@ -17,6 +17,10 @@ const log = pino({
     redact: {
         paths: [
             'password',
+            'req.body.password',
+            'req.body.token',
+            'req.body.accessToken',
+            'req.body.refreshToken',
             '*.password',
             'token',
             '*.token',
@@ -24,8 +28,11 @@ const log = pino({
             '*.accessToken',
             'refreshToken',
             '*.refreshToken',
+            'apiKey',
+            '*.apiKey',
             'req.headers.authorization',
             'req.headers.cookie',
+            'req.headers["x-api-key"]',
             'res.headers["set-cookie"]',
         ],
         censor: '[REDACTED]',
