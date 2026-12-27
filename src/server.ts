@@ -1,8 +1,10 @@
 import { createServer } from 'http';
+import swaggerUi from 'swagger-ui-express';
 
 import config from 'src/config';
 import { app } from 'src/services/express';
 import log from 'src/logger';
+import swaggerSpec from './docs/swagger';
 import userRouter from './routes/user';
 import authRouter from './routes/auth';
 import { Prisma } from './services/prisma';
@@ -14,8 +16,46 @@ const server = async () => {
 
     await Prisma.start();
 
+    /**
+     * @openapi
+     * /health:
+     *   get:
+     *     summary: Check service health
+     *     tags: [Health]
+     *     responses:
+     *       '200':
+     *         description: Service is healthy
+     *         content:
+     *           application/json:
+     *             schema:
+     *               $ref: '#/components/schemas/HealthResponse'
+     */
     app.get('/health', serverHealth);
+
+    /**
+     * @openapi
+     * /db-health:
+     *   get:
+     *     summary: Check service and database health
+     *     tags: [Health]
+     *     responses:
+     *       '200':
+     *         description: Service and database are healthy
+     *         content:
+     *           application/json:
+     *             schema:
+     *               $ref: '#/components/schemas/HealthResponse'
+     *       '503':
+     *         description: Database is unavailable
+     *         content:
+     *           application/json:
+     *             schema:
+     *               $ref: '#/components/schemas/HealthResponse'
+     */
     app.get('/db-health', databaseHealthcheck);
+
+    app.get('/api-docs.json', (_req, res) => res.json(swaggerSpec));
+    app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 
     app.use('/api/auth', authRouter);
     app.use('/api/user', userRouter);
