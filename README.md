@@ -37,7 +37,15 @@ The online learning platform authentication service is a REST API developed usin
 | POST   | `/api/auth/signup` | Register user     |
 | GET    | `/api/user`        | Get users list    |
 | GET    | `/api/user/:id`    | Get user by ID    |
-| GET    | `health`           | healthcheck route |
+| GET    | `/health`          | Service health check |
+| GET    | `/db-health`       | Service and database health check |
+
+## Swagger API Documentation
+
+Start the service and open [http://localhost:4001/api-docs](http://localhost:4001/api-docs)
+for the interactive Swagger UI. The generated OpenAPI document is available at
+`/api-docs.json`. Authenticated user endpoints use a bearer JWT; use the **Authorize**
+button in Swagger UI to provide a token.
 
 ## Scripts
 * Launch the project after build: `yarn start`
