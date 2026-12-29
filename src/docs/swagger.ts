@@ -122,16 +122,6 @@ const options: swaggerJSDoc.Options = {
                         },
                     },
                 },
-                HealthResponse: {
-                    type: 'object',
-                    required: ['uptime', 'message', 'timestamp'],
-                    properties: {
-                        uptime: { type: 'number' },
-                        message: { type: 'string', example: 'OK' },
-                        timestamp: { type: 'integer', format: 'int64' },
-                        db: { type: 'boolean' },
-                    },
-                },
             },
         },
     },
