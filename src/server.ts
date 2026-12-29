@@ -19,8 +19,8 @@ const server = async () => {
     app.get('/health', serverHealth);
     app.get('/db-health', databaseHealthcheck);
 
-    app.get('/api-docs.json', (_req, res) => res.json(swaggerSpec));
     app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec));
+    app.get('/api/auth/api-docs.json', (_req, res) => res.json(swaggerSpec));
 
     app.use('/api/auth', authRouter);
     app.use('/api/user', userRouter);
