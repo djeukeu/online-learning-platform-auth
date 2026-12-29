@@ -135,7 +135,7 @@ const options: swaggerJSDoc.Options = {
             },
         },
     },
-    apis: [path.resolve(process.cwd(), 'src/**/*.ts')],
+    apis: [path.join(__dirname, '..', 'routes', '*.{ts,js}')],
 };
 
 const swaggerSpec = swaggerJSDoc(options);
